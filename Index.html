@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>XSS Playground Lab 💀</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>🔍 XSS Playground Lab</h1>
+    <p>Selamat datang, Sadewo! Ini adalah lab aman untuk belajar XSS.</p>
+
+    <!-- ✅ Reflected XSS -->
+    <section>
+      <h2>1. Reflected XSS</h2>
+      <form method="GET">
+        <label>Nama: <input type="text" name="name" placeholder="Masukkan nama"></label>
+        <button type="submit">Kirim</button>
+      </form>
+      <?php
+      if (isset($_GET['name'])) {
+        $name = $_GET['name'];
+        // ❌ Rentan: tidak ada sanitasi!
+        echo "<p>Halo, <strong>" . $name . "</strong>! Selamat datang di lab ini.</p>";
+      }
+      ?>
+    </section>
+
+    <hr>
+
+    <!-- ✅ Stored XSS -->
+    <section>
+      <h2>2. Stored XSS (Komentar)</h2>
+      <form action="comment.php" method="POST">
+        <textarea name="comment" placeholder="Tulis komentar (boleh XSS!)"></textarea><br>
+        <button type="submit">Kirim Komentar</button>
+      </form>
+
+      <h3>Komentar Terakhir:</h3>
+      <div class="comments">
+        <?php
+        if (file_exists('comments.txt')) {
+          $comments = file('comments.txt', FILE_IGNORE_NEW_LINES);
+          // Tampilkan 5 komentar terakhir (paling bawah = paling baru)
+          $last5 = array_slice($comments, -5);
+          foreach ($last5 as $cmt) {
+            // ❌ Rentan: echo langsung tanpa sanitasi!
+            echo "<div class='comment'>" . $cmt . "</div>";
+          }
+        }
+        ?>
+      </div>
+    </section>
+
+    <footer>
+      ⚠️ <em>Hanya untuk pembelajaran keamanan. Jangan digunakan di luar lingkungan lokal.</em>
+    </footer>
+  </div>
+</body>
+</html>
